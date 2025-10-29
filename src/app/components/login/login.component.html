@@ -1,0 +1,70 @@
+<div class="login-container">
+  <h2>Sign in</h2>
+  <div class="error-banner" *ngIf="errorMsg$ | async as errorMsg">
+    {{ errorMsg }}
+  </div>
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <input type="email" formControlName="email" placeholder="you@example.com" />
+      <div
+        class="error"
+        *ngIf="(emailControl?.touched || submitted) && emailControl?.invalid"
+      >
+        Please enter a valid email.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <input type="password" formControlName="password" placeholder="password" />
+      <div
+        class="error"
+        *ngIf="
+          (passwordControl?.touched || submitted) && passwordControl?.invalid"
+      >
+        Password must be at least 6 characters.
+      </div>
+    </div>
+
+    <div class="status">
+      Status:
+      <span [ngClass]="{
+          idle: (status$ | async) === 'idle',
+          submitting: (status$ | async) === 'submitting',
+          success: (status$ | async) === 'success',
+          error: (status$ | async) === 'error'
+        }">
+        {{ status$ | async }}
+      </span>
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="loginForm.invalid || (status$ | async) === 'submitting'"
+    >
+      {{ (status$ | async) === 'submitting' ? 'Submitting...' : 'Sign in' }}
+    </button>
+
+    <button type="button" (click)="onClear()" class="clear-btn">
+      Clear
+    </button>
+    <button type="button" (click)="onSimulateError()" class="error-btn">
+      Simulate Error
+    </button>
+  </form>
+
+  <div class="preview" *ngIf="payload$ | async as payload">
+    <h3>Last Submission</h3>
+    <div class="preview-item">
+      <strong>Email</strong>
+      <p>{{ payload.email }}</p>
+    </div>
+    <div class="preview-item">
+      <strong>Password (full)</strong>
+      <p>{{ payload.password }}</p>
+    </div>
+    <div class="preview-item">
+      <strong>Submitted at</strong>
+      <p>{{ payload.submittedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</p>
+    </div>
+  </div>
+</div>
